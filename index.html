@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Workout Tracker</title>
+  <meta name="description" content="A fast, offline-first workout tracker PWA. Log sets, track PRs, and see your progress — all in the browser, no account needed." />
+
+  <!-- PWA: makes the app installable and themed like a native app -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <link rel="icon" href="icons/favicon.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Workouts" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- App header: stays visible on every view except onboarding -->
+  <header class="app-header">
+    <h1>Workout Tracker</h1>
+  </header>
+
+  <main id="app">
+
+    <!-- ONBOARDING VIEW: first-run profile form. Shown only when no profile
+         has been saved yet. Name / Age / Sex are required; the rest optional. -->
+    <section class="view" data-view="onboarding" hidden>
+      <h2 class="view-title">Welcome — set up your profile</h2>
+      <p class="form-hint">Stored only on this device. No account, no internet needed.</p>
+
+      <form id="profile-form" class="profile-form" novalidate>
+        <label class="field">
+          <span class="field-label">Name <span class="req">*</span></span>
+          <input type="text" id="pf-name" placeholder="e.g. Deeptanshu" autocomplete="name" />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Age <span class="req">*</span></span>
+          <input type="number" id="pf-age" placeholder="e.g. 20" min="5" max="120" inputmode="numeric" />
+        </label>
+
+        <div class="field">
+          <span class="field-label">Sex <span class="req">*</span></span>
+          <div class="segmented" id="pf-sex" role="group" aria-label="Sex">
+            <button type="button" class="seg-btn" data-value="Male">Male</button>
+            <button type="button" class="seg-btn" data-value="Female">Female</button>
+            <button type="button" class="seg-btn" data-value="Other">Other</button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Blood Group <span class="opt">(optional)</span></span>
+          <select id="pf-blood">
+            <option value="">Prefer not to say</option>
+            <option>A+</option><option>A−</option>
+            <option>B+</option><option>B−</option>
+            <option>O+</option><option>O−</option>
+            <option>AB+</option><option>AB−</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Bodyweight <span class="opt">(optional)</span></span>
+          <input type="number" id="pf-bodyweight" placeholder="e.g. 70" min="20" max="300" inputmode="decimal" />
+        </label>
+
+        <p id="profile-error" class="form-error" hidden></p>
+        <button type="submit" class="btn btn-primary" id="profile-save-btn">Save &amp; Continue</button>
+      </form>
+    </section>
+
+    <!-- DASHBOARD VIEW: the home landing. Greeting, today's date, calendar,
+         and the big Start Session button. -->
+    <section class="view" data-view="dashboard" hidden>
+      <div class="profile-card">
+        <div class="avatar" id="dash-avatar"></div>
+        <div class="profile-meta">
+          <p id="greeting" class="greeting"></p>
+          <p id="today-long" class="today-long"></p>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat">
+          <span class="stat-num" id="stat-total">0</span>
+          <span class="stat-lbl">Workouts</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="stat-month">0</span>
+          <span class="stat-lbl">This month</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="stat-ex">0</span>
+          <span class="stat-lbl">Exercises</span>
+        </div>
+      </div>
+
+      <div class="calendar-card">
+        <div class="calendar-head">
+          <button class="cal-nav" id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+          <span id="cal-month-label" class="cal-month-label"></span>
+          <button class="cal-nav" id="cal-next" aria-label="Next month">&rsaquo;</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"><!-- day cells rendered by app.js --></div>
+        <div id="day-detail" class="day-detail" hidden><!-- tapped-day summary --></div>
+      </div>
+
+      <button class="btn btn-primary btn-start" id="start-session-btn">Start Session</button>
+    </section>
+
+    <!-- GROUPS VIEW: pick a body part. Shows the live date + time header. -->
+    <section class="view" data-view="groups" hidden>
+      <div class="session-header">
+        <span class="session-label">TODAY'S SESSION</span>
+        <span id="session-clock" class="session-clock"></span>
+      </div>
+      <div id="muscle-group-grid" class="tile-grid">
+        <!-- muscle group tiles are rendered here by app.js -->
+      </div>
+    </section>
+
+    <!-- GROUP VIEW: list of exercises within a chosen muscle group -->
+    <section class="view" data-view="group" hidden>
+      <button class="btn-back" data-action="go-groups">&larr; Back</button>
+      <h2 class="view-title" id="group-title"></h2>
+      <div id="exercise-list" class="exercise-list">
+        <!-- exercise buttons rendered here by app.js -->
+      </div>
+      <button class="btn btn-secondary" id="add-exercise-btn">+ Add Custom Exercise</button>
+    </section>
+
+    <!-- LOG VIEW: log sets (weight x reps) for one exercise -->
+    <section class="view" data-view="log" hidden>
+      <button class="btn-back" data-action="go-group">&larr; Back</button>
+      <h2 class="view-title" id="log-exercise-title"></h2>
+      <p id="log-pr" class="log-pr" hidden></p>
+      <div id="sets-list" class="sets-list">
+        <!-- set rows rendered here by app.js -->
+      </div>
+      <button class="btn btn-secondary" id="add-set-btn">+ Add Set</button>
+      <button class="btn btn-primary" id="save-exercise-btn">Save Exercise</button>
+      <p id="pr-badge" class="pr-badge" hidden>🎉 New PR!</p>
+      <p id="save-confirmation" class="confirmation" hidden>Saved &check;</p>
+    </section>
+
+    <!-- Placeholder views for features built in later steps -->
+    <section class="view" data-view="history" hidden>
+      <h2 class="view-title">History</h2>
+      <p class="coming-soon">Full history view coming in a later step.<br>For now, tap a day on the calendar.</p>
+    </section>
+    <section class="view" data-view="insights" hidden>
+      <h2 class="view-title">Insights</h2>
+      <p class="coming-soon">Coming in a later step.</p>
+    </section>
+
+    <!-- SETTINGS VIEW: shows saved profile + lets you edit it -->
+    <section class="view" data-view="settings" hidden>
+      <h2 class="view-title">Settings</h2>
+
+      <div class="setting-row">
+        <span class="setting-label">Weight units</span>
+        <div class="segmented segmented-sm" id="unit-toggle" role="group" aria-label="Weight units">
+          <button type="button" class="seg-btn" data-value="kg">kg</button>
+          <button type="button" class="seg-btn" data-value="lbs">lbs</button>
+        </div>
+      </div>
+
+      <h3 class="settings-subhead">Profile</h3>
+      <div id="profile-summary" class="profile-summary"><!-- filled by app.js --></div>
+      <button class="btn btn-secondary" id="edit-profile-btn">Edit Profile</button>
+    </section>
+
+  </main>
+
+  <!-- Bottom nav: fixed to the bottom, thumb-reachable. Hidden on onboarding. -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="nav-btn" data-action="nav-home">Home</button>
+    <button class="nav-btn" data-action="nav-history">History</button>
+    <button class="nav-btn" data-action="nav-insights">Insights</button>
+    <button class="nav-btn" data-action="nav-settings">Settings</button>
+  </nav>
+
+  <!-- type="module" lets app.js use import/export -->
+  <script type="module" src="js/app.js"></script>
+
+  <!-- Register the service worker so the app works offline and is installable.
+       Relative path 'sw.js' keeps it working when hosted under a subpath
+       (e.g. username.github.io/workout-tracker/). -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((err) => {
+          console.warn('Service worker registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

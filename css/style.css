@@ -1,0 +1,635 @@
+/* ---- design tokens ------------------------------------------------------
+   One place to tune the whole look. Dark, high-contrast, gym lighting in
+   mind: no low-contrast greys-on-grey, no thin fonts. */
+:root {
+  --bg: #0b0b0d;
+  --surface: #1a1a1e;
+  --surface-2: #242428;
+  --border: #333338;
+
+  --text: #f5f5f7;
+  --text-dim: #9b9ba3;
+
+  --accent: #ff5a1f;      /* primary action color (Save, active states) */
+  --accent-2: #2ee6a6;    /* success / PR color, used from step 2 onward */
+  --danger: #ff4d4d;
+
+  --radius: 14px;
+  --tap-min: 56px;        /* minimum height for anything tappable */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* The HTML `hidden` attribute normally means display:none, but a class that
+   sets `display: flex/grid` silently overrides it. This makes `hidden` win
+   everywhere, so toggling elements hidden in JS actually hides them. */
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Prevent double-tap-to-zoom and text selection feeling "webby" during fast taps */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ---- app shell ------------------------------------------------------- */
+
+.app-header {
+  padding: 20px 16px 8px;
+  text-align: center;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+}
+
+#app {
+  padding: 8px 16px 90px; /* bottom padding clears the fixed nav bar */
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.view-title {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  margin: 12px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.coming-soon {
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: 40px;
+}
+
+.btn-back {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1rem;
+  padding: 12px 0;
+  min-height: var(--tap-min);
+}
+
+/* ---- bottom nav -------------------------------------------------------- */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom, 0); /* clear the iPhone home bar */
+}
+
+.nav-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  padding: 14px 0;
+  min-height: var(--tap-min);
+}
+
+.nav-btn:active {
+  color: var(--accent);
+}
+
+.nav-btn.nav-active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---- home: muscle group tiles ------------------------------------------ */
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 28px 12px;
+  min-height: 90px;
+}
+
+.tile:active {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
+/* ---- exercise list ------------------------------------------------------ */
+
+.exercise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.exercise-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 1.05rem;
+  text-align: left;
+  padding: 0 18px;
+  min-height: var(--tap-min);
+}
+
+.exercise-item:active {
+  background: var(--surface-2);
+}
+
+/* ---- generic buttons ---------------------------------------------------- */
+
+.btn {
+  display: block;
+  width: 100%;
+  min-height: var(--tap-min);
+  border-radius: var(--radius);
+  font-size: 1.05rem;
+  font-weight: 600;
+  border: none;
+  margin-top: 12px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ff5a1f 0%, #ff7a59 100%);
+  color: #17130f;
+  box-shadow: 0 6px 18px rgba(255, 90, 31, 0.28);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.confirmation {
+  text-align: center;
+  color: var(--accent-2);
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+/* ---- set logging --------------------------------------------------------- */
+
+.sets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}
+
+.set-label {
+  width: 46px;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 4px;
+  flex: 1;
+  justify-content: space-between;
+}
+
+.stepper-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: none;
+  background: var(--border);
+  color: var(--text);
+  font-size: 1.3rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.stepper-btn:active {
+  background: var(--accent);
+  color: #17130f;
+}
+
+.stepper-value {
+  flex: 1;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-remove-set {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+/* ---- onboarding / profile form ------------------------------------------ */
+
+.form-hint {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  margin: -6px 0 18px;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+}
+
+.req { color: var(--accent); }
+.opt { color: var(--text-dim); font-size: 0.8rem; }
+
+/* Text/number/select inputs — big enough to tap, clearly a "field" against
+   the dark background. font-size 16px stops iOS from zooming on focus. */
+.profile-form input,
+.profile-form select {
+  width: 100%;
+  min-height: var(--tap-min);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 16px;
+  padding: 0 16px;
+}
+
+.profile-form input:focus,
+.profile-form select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Segmented control for Sex — three joined buttons acting like radios. */
+.segmented {
+  display: flex;
+  gap: 8px;
+}
+
+.seg-btn {
+  flex: 1;
+  min-height: var(--tap-min);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.seg-btn.seg-selected {
+  background: var(--accent);
+  color: #17130f;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.form-error {
+  color: var(--danger);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* ---- dashboard ---------------------------------------------------------- */
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0 14px;
+}
+
+/* Imageless avatar: a gradient circle with the user's first initial. */
+.avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #17130f;
+  background: linear-gradient(135deg, #ff5a1f 0%, #ff7a59 100%);
+}
+
+.profile-meta { min-width: 0; }
+
+.greeting {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+
+.today-long {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+/* Three headline stat cards in a row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 6px;
+  text-align: center;
+}
+
+.stat-num {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.stat-lbl {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.btn-start {
+  font-size: 1.15rem;
+  padding: 4px;
+  margin-top: 18px;
+}
+
+/* ---- calendar ----------------------------------------------------------- */
+
+.calendar-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.cal-month-label {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.cal-nav {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.cal-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-weekdays {
+  margin-bottom: 6px;
+}
+
+.cal-weekdays span {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.cal-cell {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  border-radius: 8px;
+  position: relative;
+}
+
+.cal-blank { visibility: hidden; }
+
+/* Today: outlined. Trained days: filled dot underneath the number. */
+.cal-today {
+  outline: 2px solid var(--accent);
+}
+
+.cal-trained {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.cal-trained::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-2);
+}
+
+.cal-empty-day {
+  color: var(--text-dim);
+}
+
+/* The panel that appears when you tap a trained day */
+.day-detail {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.dd-title {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.dd-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 0.9rem;
+}
+
+.dd-row span { color: var(--text-dim); text-align: right; }
+
+/* ---- session header (date + live clock above muscle groups) ------------- */
+
+.session-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 8px 0 16px;
+}
+
+.session-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.session-clock {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ---- settings: profile summary ------------------------------------------ */
+
+.profile-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 18px;
+}
+
+.ps-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ps-row span { color: var(--text-dim); }
+
+/* ---- units toggle + settings rows --------------------------------------- */
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4px;
+  margin-bottom: 8px;
+}
+
+.setting-label { font-size: 1rem; }
+
+/* Smaller segmented control (reuses .segmented / .seg-btn look) */
+.segmented-sm {
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.segmented-sm .seg-btn {
+  min-height: 44px;
+  min-width: 60px;
+  flex: 0 0 auto;
+  padding: 0 14px;
+}
+
+.settings-subhead {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  margin: 18px 0 8px;
+}
+
+/* ---- personal records --------------------------------------------------- */
+
+/* The "🏆 Best" line above the sets on the log screen */
+.log-pr {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  padding: 12px 14px;
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+/* The celebratory "New PR!" badge shown after saving a best set */
+.pr-badge {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--accent-2);
+  background: rgba(46, 230, 166, 0.12);
+  border: 1px solid var(--accent-2);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-top: 12px;
+}
